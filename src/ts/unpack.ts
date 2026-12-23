@@ -9,12 +9,25 @@ const return_types = {
     32: Uint32Array
 }
 
+let wasm_url: string | null = null;
+
+function setWASMURL(url: string) {
+    wasm_url = url;
+}
+
+function locateFile(name: string) {
+    if (wasm_url === null) {
+        return new URL(name, import.meta.url).href;
+    }
+    return wasm_url;
+}
+
 async function pngDecoder(compressed: Uint8Array, bit_depth: 8, expected_size: number) : Promise<Uint8Array>;
 async function pngDecoder(compressed: Uint8Array, bit_depth: 16, expected_size: number) : Promise<Uint16Array>;
 async function pngDecoder(compressed: Uint8Array, bit_depth: 32, expected_size: number) : Promise<Uint32Array>;
 async function pngDecoder(compressed: Uint8Array, bit_depth: 8 | 16 | 32, expected_size: number) : Promise<Uint8Array | Uint16Array | Uint32Array> {
     if (compression === null) {
-        compression = await compression_module();
+        compression = await compression_module({locateFile: locateFile});
     }
 
     if (!(bit_depth in return_types)) {
@@ -67,7 +80,7 @@ async function pngDecoder(compressed: Uint8Array, bit_depth: 8 | 16 | 32, expect
 
 async function jpegDecoder(compressed: Uint8Array, expected_size: number) : Promise<Uint32Array> {
     if (compression === null) {
-        compression = await compression_module();
+        compression = await compression_module({locateFile: locateFile});
     }
 
     const bit_depth = 32;
@@ -107,7 +120,7 @@ async function complexPackingDecoder(compressed: Uint8Array, expected_size: numb
     nbits_group_len: number, packed_size: number) {
 
     if (compression === null) {
-        compression = await compression_module();
+        compression = await compression_module({locateFile: locateFile});
     }
 
     const csd_decoder = compression.cwrap('unpk_complex', 'number', ['number', 'number', 'number', 'number', 'number', 'number', 'number', 
@@ -159,7 +172,7 @@ async function complexSDPackingDecoder(compressed: Uint8Array, expected_size: nu
     nbits_group_len: number, packed_size: number, sd_order: number, extra_octets: number) {
 
     if (compression === null) {
-        compression = await compression_module();
+        compression = await compression_module({locateFile: locateFile});
     }
 
     const csd_decoder = compression.cwrap('unpk_sd_complex', 'number', ['number', 'number', 'number', 'number', 'number', 'number', 'number', 
@@ -207,7 +220,7 @@ async function complexSDPackingDecoder(compressed: Uint8Array, expected_size: nu
 
 async function applyBitmap(bitmap: Uint8Array, data: Float32Array, expected_size: number) {
     if (compression === null) {
-        compression = await compression_module();
+        compression = await compression_module({locateFile: locateFile});
     }
 
     const bitmap_decoder = compression.cwrap('apply_bitmap', 'number', ['number', 'number', 'number', 'number']);
@@ -235,4 +248,4 @@ async function applyBitmap(bitmap: Uint8Array, data: Float32Array, expected_size
     return data_output;
 }
 
-export {pngDecoder, jpegDecoder, complexPackingDecoder, complexSDPackingDecoder, applyBitmap};
+export {pngDecoder, jpegDecoder, complexPackingDecoder, complexSDPackingDecoder, applyBitmap, setWASMURL};

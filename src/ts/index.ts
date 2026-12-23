@@ -4,6 +4,7 @@ import {Grib2BitmapSection, Grib2DataRepresentationSection, Grib2DataSection, Gr
         Grib2LocalUseSection, Grib2ProductDefinitionSection, g2_section0_unpacker, g2_section1_unpacker, g2_section2_unpacker, g2_section3_unpacker, g2_section4_unpacker,
         g2_section5_unpacker, g2_section6_unpacker, g2_section7_unpacker} from './grib2section';
 import { addGrib2ParameterListing } from './grib2producttables';
+import { setWASMURL } from './unpack';
 import { DurationObjectUnits } from 'luxon';
 
 /**
@@ -413,4 +414,4 @@ class Grib2Message {
     }
 }
 
-export {Grib2Message, Grib2MessageHeaders, Grib2File, Grib2Inventory, addGrib2ParameterListing};
+export {Grib2Message, Grib2MessageHeaders, Grib2File, Grib2Inventory, addGrib2ParameterListing, setWASMURL};
