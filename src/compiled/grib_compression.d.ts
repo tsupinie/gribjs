@@ -1,4 +1,4 @@
-/// <referece types="emscripten" />
+/// <reference types="emscripten" />
 
 export interface Grib2CompressionModule extends EmscriptenModule {
     cwrap: typeof cwrap;
